@@ -45,7 +45,7 @@ For default values you only need:
 |-------------------|--------------|---------|
 | java-version      | java-version | 25      |
 | java-distribution | distribution | zulu    |
-| java-jdkFile      | jdkFile      |         |
+| java-jdkFile      | jdk-file     |         |
 
 ## cache
 
@@ -66,6 +66,7 @@ So we can use for action:
 | params         | description                                              |
 |----------------|----------------------------------------------------------|
 | cache-enabled  | enable cache. Default true                               |
+| cache-save     | save cache after job. Default true; when false the cache is only restored with `actions/cache/restore`, e.g. for pull requests |
 | cache-path     | default cache path for Maven with value ~/.m2/repository |
 | cache-path-add | additional value for cache path                          |
 | cache-prefix   | prefix value for `key` and `restore-keys` cache params   |
@@ -75,7 +76,7 @@ So we can use for action:
 
 | params        | destination   | default |
 |---------------|---------------|---------|
-| maven-version | maven-version | 3.9.16  |
+| maven-version | maven-version | 3.10.3  |
 
 ## maven-settings-action
 

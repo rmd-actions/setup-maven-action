@@ -74,6 +74,11 @@ inputs:
     default: 'true'
     required: false
 
+  cache-save:
+    description: 'Save cache after job; when false the cache is only restored'
+    default: 'true'
+    required: false
+
   cache-prefix:
     description: 'Cache key prefix'
     required: false
@@ -90,7 +95,7 @@ inputs:
   # maven version
   maven-version:
     description: 'The Maven version to set up'
-    default: '3.9.16'
+    default: '3.10.3'
     required: false
 
   # maven settings.xml
@@ -149,15 +154,24 @@ runs:
         ssh-key: '${{ inputs.checkout-ssh-key }}'
         lfs: '${{ inputs.checkout-lfs }}'
 
-    - uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6
+    - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
       with:
         overwrite-settings: false
         java-version: '${{ inputs.java-version }}'
         distribution: '${{ inputs.java-distribution }}'
-        jdkFile: '${{ inputs.java-jdkFile }}'
+        jdk-file: '${{ inputs.java-jdkFile }}'
 
     - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-      if: inputs.cache-enabled == 'true'
+      if: inputs.cache-enabled == 'true' && inputs.cache-save == 'true'
+      with:
+        path: |
+          ${{ inputs.cache-path }}
+          ${{ inputs.cache-path-add }}
+        key: ${{ inputs.cache-prefix }}${{ runner.os }}-jdk${{ inputs.java-version }}-${{ inputs.java-distribution }}-maven${{ inputs.maven-version }}-${{ hashFiles('**/pom.xml') }}
+        restore-keys: ${{ inputs.cache-prefix }}${{ runner.os }}-jdk${{ inputs.java-version }}-${{ inputs.java-distribution }}-maven${{ inputs.maven-version }}-
+
+    - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      if: inputs.cache-enabled == 'true' && inputs.cache-save != 'true'
       with:
         path: |
           ${{ inputs.cache-path }}
@@ -175,7 +189,7 @@ runs:
       with:
         maven-version: '${{ inputs.maven-version }}'
 
-    - uses: s4u/maven-settings-action@894661b3ddae382f1ae8edbeab60987e08cf0788 # v4.0.0
+    - uses: s4u/maven-settings-action@4cfd36368400327fd45dcb28f190ae7b85533deb # v4.1.0
       with:
         servers: '${{ inputs.settings-servers }}'
         mirrors: '${{ inputs.settings-mirrors }}'
